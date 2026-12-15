@@ -37,15 +37,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        id: setup-android
+      - name: Setup Android SDK and NDK
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
 
-      - name: Setup Android NDK
-        id: setup-ndk
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r25c
+          # Accept licenses
+          yes | sdkmanager --licenses || true
+
+          # Install NDK r25c
+          sdkmanager "ndk;25.2.9519653"
+
+          # Set NDK path
+          export ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/25.2.9519653
+          echo "ANDROID_NDK_ROOT=$ANDROID_NDK_ROOT" >> $GITHUB_ENV
 
       - name: Cache Cargo registry and index
         uses: actions/cache@v4
@@ -69,10 +78,7 @@ jobs:
           fi
 
       - name: Build Android APK
-        run: |
-          export ANDROID_NDK_ROOT="${{ steps.setup-ndk.outputs.ndk-path }}"
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          npx tauri android build --apk
+        run: npx tauri android build --apk
 
       - name: Find APK file
         id: find-apk
