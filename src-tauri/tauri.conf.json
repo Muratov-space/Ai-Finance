@@ -29,7 +29,8 @@
       "../public/images/app-icon.png"
     ],
     "android": {
-      "versionCode": 1
+      "versionCode": 1,
+      "package": "com.muratov.aifinance"
     }
   },
   "plugins": {

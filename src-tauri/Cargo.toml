@@ -1,12 +1,12 @@
 [package]
-name = "hamyon-ai"
+name = "aifinance"
 version = "1.0.0"
 description = "Hamyon AI — Shaxsiy moliya, AI tahlil va doimiy to'lov eslatmalari (Tauri 2.0 Android)"
 authors = ["Hamyon AI"]
 edition = "2021"
 
 [lib]
-name = "hamyon_ai_lib"
+name = "aifinance_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

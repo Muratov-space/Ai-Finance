@@ -103,12 +103,16 @@ jobs:
           pwd
           which cargo-tauri || echo "cargo-tauri not in PATH"
           cargo tauri --version || echo "cargo tauri version check failed"
-          cat src-tauri/tauri.conf.json | grep identifier || echo "no identifier found"
+          cat src-tauri/tauri.conf.json | grep -E "(identifier|package)" || echo "no identifier/package found"
           echo "=== END DIAGNOSTIC ==="
           cargo tauri android init
           echo "=== AFTER INIT ==="
           find src-tauri/gen/android/app/src/main -maxdepth 4 || echo "no main source dir found"
           ls -la src-tauri/gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found"
+          if [ -f "src-tauri/gen/android/app/build.gradle" ]; then
+            echo "=== BUILD.GRADLE PACKAGE ==="
+            grep -i "namespace\|applicationId" src-tauri/gen/android/app/build.gradle || echo "no namespace/applicationId found"
+          fi
           echo "=== END AFTER INIT ==="
 
       - name: Configure Gradle for CI
