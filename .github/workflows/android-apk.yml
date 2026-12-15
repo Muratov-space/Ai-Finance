@@ -95,6 +95,7 @@ jobs:
           OPENROUTER_API_KEY: placeholder_key_for_build
 
       - name: Initialize Tauri Android (if needed)
+        working-directory: ./
         run: |
           echo "=== BEFORE INIT ==="
           rm -rf src-tauri/gen/android || true
@@ -116,6 +117,7 @@ jobs:
           echo "=== END AFTER INIT ==="
 
       - name: Configure Gradle for CI
+        working-directory: ./
         run: |
           # Ensure gradle.properties exists with CI optimizations
           if [ -d "src-tauri/gen/android" ]; then
@@ -128,10 +130,11 @@ jobs:
           fi
 
       - name: Build Android APK
+        working-directory: ./
         run: |
           echo "=== BEFORE BUILD ==="
-          ls -la src-tauri/gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found before build"
-          find src-tauri/gen/android/app/src/main/java -name "*.kt" | head -5 || echo "no kotlin files found"
+          ls -la src-tauri/gen/android/app/src/main/java/ || true
+          find src-tauri/gen/android/app/src/main/java -name "*.kt" | head -5 || true
           echo "=== END BEFORE BUILD ==="
           cargo tauri android build --apk --debug
 
