@@ -92,7 +92,7 @@ jobs:
       - name: Initialize Tauri Android (if needed)
         run: |
           if [ ! -d "src-tauri/gen/android" ]; then
-            npm run tauri:android:init
+            npx @tauri-apps/cli@latest android init
           fi
 
       - name: Configure Gradle for CI
@@ -105,7 +105,7 @@ jobs:
           fi
 
       - name: Build Android APK
-        run: npm run tauri:android:build
+        run: npx @tauri-apps/cli@latest android build --apk --debug
 
       - name: List generated APKs
         run: |

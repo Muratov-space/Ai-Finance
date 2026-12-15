@@ -7,11 +7,7 @@
     "build:static": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "tauri": "tauri",
-    "tauri:android": "tauri android",
-    "tauri:android:init": "tauri android init",
-    "tauri:android:build": "tauri android build --apk --debug"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "dotenv": "17.3.1",
