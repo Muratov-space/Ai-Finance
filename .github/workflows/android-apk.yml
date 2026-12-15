@@ -19,9 +19,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Clean stale Android artifacts
-        run: rm -rf src-tauri/gen/android || true
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -99,12 +96,20 @@ jobs:
 
       - name: Initialize Tauri Android (if needed)
         run: |
+          echo "=== BEFORE INIT ==="
+          rm -rf src-tauri/gen/android || true
+          echo "Cleaned gen/android"
           echo "=== DIAGNOSTIC INFO ==="
           pwd
           which cargo-tauri || echo "cargo-tauri not in PATH"
           cargo tauri --version || echo "cargo tauri version check failed"
+          cat src-tauri/tauri.conf.json | grep identifier || echo "no identifier found"
           echo "=== END DIAGNOSTIC ==="
           cargo tauri android init
+          echo "=== AFTER INIT ==="
+          find src-tauri/gen/android/app/src/main -maxdepth 4 || echo "no main source dir found"
+          ls -la src-tauri/gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found"
+          echo "=== END AFTER INIT ==="
 
       - name: Configure Gradle for CI
         run: |
@@ -119,7 +124,12 @@ jobs:
           fi
 
       - name: Build Android APK
-        run: cargo tauri android build --apk --debug
+        run: |
+          echo "=== BEFORE BUILD ==="
+          ls -la src-tauri/gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found before build"
+          find src-tauri/gen/android/app/src/main/java -name "*.kt" | head -5 || echo "no kotlin files found"
+          echo "=== END BEFORE BUILD ==="
+          cargo tauri android build --apk --debug
 
       - name: List generated APKs
         run: |
