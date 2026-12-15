@@ -94,10 +94,15 @@ jobs:
 
       - name: Initialize Tauri Android (if needed)
         run: |
-          which tauri || echo "tauri not in PATH"
-          ./node_modules/.bin/tauri --version || echo "tauri binary check"
+          echo "=== DIAGNOSTIC INFO ==="
+          pwd
+          ls -la node_modules/.bin/ | grep -i tauri || echo "tauri not in .bin"
+          echo "=== END DIAGNOSTIC ==="
           if [ ! -d "src-tauri/gen/android" ]; then
-            ./node_modules/.bin/tauri android init
+            echo "Initializing Tauri Android..."
+            node node_modules/@tauri-apps/cli/bin/tauri.js android init
+          else
+            echo "src-tauri/gen/android already exists, skipping init"
           fi
 
       - name: Configure Gradle for CI
@@ -110,7 +115,7 @@ jobs:
           fi
 
       - name: Build Android APK
-        run: ./node_modules/.bin/tauri android build --apk --debug
+        run: node node_modules/@tauri-apps/cli/bin/tauri.js android build --apk --debug
 
       - name: List generated APKs
         run: |
