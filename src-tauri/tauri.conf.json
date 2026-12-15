@@ -5,7 +5,7 @@
   "identifier": "com.muratov.aifinance",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build:static",
+    "beforeBuildCommand": "",
     "devUrl": "http://localhost:3000",
     "frontendDist": "../out"
   },
@@ -27,7 +27,10 @@
     "targets": "all",
     "icon": [
       "../public/images/app-icon.png"
-    ]
+    ],
+    "android": {
+      "versionCode": 1
+    }
   },
   "plugins": {
     "notification": {}
