@@ -5,6 +5,7 @@
   "identifier": "uz.hamyonai.finance",
   "build": {
     "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build:static",
     "devUrl": "http://localhost:3000",
     "frontendDist": "../out"
   },
