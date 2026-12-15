@@ -19,6 +19,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Clean stale Android artifacts
+        run: rm -rf src-tauri/gen/android || true
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -101,17 +104,18 @@ jobs:
           which cargo-tauri || echo "cargo-tauri not in PATH"
           cargo tauri --version || echo "cargo tauri version check failed"
           echo "=== END DIAGNOSTIC ==="
-          # Delete stale gen/android if it exists to avoid identifier mismatch errors
-          rm -rf src-tauri/gen/android || true
           cargo tauri android init
 
       - name: Configure Gradle for CI
         run: |
-          mkdir -p src-tauri/gen/android
-          if [ ! -f "src-tauri/gen/android/gradle.properties" ]; then
-            echo "org.gradle.daemon=false" >> src-tauri/gen/android/gradle.properties
-            echo "org.gradle.parallel=true" >> src-tauri/gen/android/gradle.properties
-            echo "org.gradle.caching=true" >> src-tauri/gen/android/gradle.properties
+          # Ensure gradle.properties exists with CI optimizations
+          if [ -d "src-tauri/gen/android" ]; then
+            if [ ! -f "src-tauri/gen/android/gradle.properties" ]; then
+              touch src-tauri/gen/android/gradle.properties
+            fi
+            grep -q "org.gradle.daemon=false" src-tauri/gen/android/gradle.properties || echo "org.gradle.daemon=false" >> src-tauri/gen/android/gradle.properties
+            grep -q "org.gradle.parallel=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.parallel=true" >> src-tauri/gen/android/gradle.properties
+            grep -q "org.gradle.caching=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.caching=true" >> src-tauri/gen/android/gradle.properties
           fi
 
       - name: Build Android APK
