@@ -83,8 +83,8 @@ jobs:
       - name: Build Next.js static export
         run: |
           # Temporarily move API folder to avoid static export conflicts
-          trap 'mv .api_build_backup src/app/api 2>/dev/null || true' EXIT
-          mv src/app/api .api_build_backup || true
+          trap 'if [ -d .api_backup_build ]; then mv .api_backup_build src/app/api; fi' EXIT
+          mv src/app/api .api_backup_build || true
           npm run build:static
         env:
           DATABASE_URL: "sqlite://:memory:"
