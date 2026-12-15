@@ -1,0 +1,44 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js / Build outputs
+/.next/
+/out/
+/build/
+/dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment variables & secrets (API kalitlarni commit qilmang!)
+.env
+.env.*
+!.env.example
+
+# Tauri 2.0 / Rust / Android build artifacts & signing keys
+/src-tauri/target/
+/src-tauri/gen/
+*.apk
+*.aab
+*.jks
+*.keystore
+local.properties
+
+# Logs & temp files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Testing & coverage
+/coverage
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
