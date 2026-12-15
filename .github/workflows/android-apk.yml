@@ -95,12 +95,18 @@ jobs:
       - name: Build Android APK
         run: npx tauri android build --apk
 
+      - name: List generated APKs
+        run: |
+          echo "Finding APK files..."
+          find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -type f || echo "No APKs found"
+
       - name: Upload APK as artifact
         uses: actions/upload-artifact@v4
         with:
           name: hamyon-ai-android-apk
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           retention-days: 30
+          if-no-files-found: warn
 
       - name: Create Release (only on tags)
         if: startsWith(github.ref, 'refs/tags/')
