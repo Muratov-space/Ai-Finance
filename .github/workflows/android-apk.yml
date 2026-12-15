@@ -81,7 +81,9 @@ jobs:
         run: npm install
 
       - name: Install Tauri CLI
-        run: npm install --no-save @tauri-apps/cli@latest
+        run: |
+          cargo install tauri-cli --version 2.0.0
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
       - name: Build Next.js static export
         run: |
@@ -96,11 +98,12 @@ jobs:
         run: |
           echo "=== DIAGNOSTIC INFO ==="
           pwd
-          ls -la node_modules/.bin/ | grep -i tauri || echo "tauri not in .bin"
+          which cargo-tauri || echo "cargo-tauri not in PATH"
+          cargo tauri --version || echo "cargo tauri version check failed"
           echo "=== END DIAGNOSTIC ==="
           if [ ! -d "src-tauri/gen/android" ]; then
             echo "Initializing Tauri Android..."
-            node node_modules/@tauri-apps/cli/bin/tauri.js android init
+            cargo tauri android init
           else
             echo "src-tauri/gen/android already exists, skipping init"
           fi
@@ -115,7 +118,7 @@ jobs:
           fi
 
       - name: Build Android APK
-        run: node node_modules/@tauri-apps/cli/bin/tauri.js android build --apk --debug
+        run: cargo tauri android build --apk --debug
 
       - name: List generated APKs
         run: |
