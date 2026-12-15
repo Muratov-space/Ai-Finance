@@ -101,48 +101,48 @@ jobs:
           echo "Cleaned all Tauri Android artifacts"
 
       - name: Initialize Tauri Android
-        working-directory: src-tauri
         run: |
-          echo "=== INIT FROM src-tauri ==="
+          echo "=== INIT FROM REPO ROOT ==="
           pwd
-          cargo tauri android init
+          cargo tauri android init || {
+            echo "android init failed, checking for existing gen/android"
+            ls -la src-tauri/gen/ || echo "gen directory does not exist"
+            exit 1
+          }
           echo "=== AFTER INIT ==="
-          find gen/android/app/src/main -maxdepth 4 || echo "no main source dir found"
-          ls -la gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found"
-          if [ -f "gen/android/app/build.gradle" ]; then
+          find src-tauri/gen/android/app/src/main -maxdepth 5 || echo "no main source dir found"
+          ls -la src-tauri/gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found"
+          if [ -f "src-tauri/gen/android/app/build.gradle" ]; then
             echo "=== BUILD.GRADLE PACKAGE ==="
-            grep -i "namespace\|applicationId" gen/android/app/build.gradle || echo "no namespace/applicationId found"
+            grep -i "namespace\|applicationId" src-tauri/gen/android/app/build.gradle || echo "no namespace/applicationId found"
           fi
           echo "=== END AFTER INIT ==="
 
       - name: Configure Gradle for CI
-        working-directory: src-tauri
         run: |
           # Ensure gradle.properties exists with CI optimizations
-          if [ -d "gen/android" ]; then
-            if [ ! -f "gen/android/gradle.properties" ]; then
-              touch gen/android/gradle.properties
+          if [ -d "src-tauri/gen/android" ]; then
+            if [ ! -f "src-tauri/gen/android/gradle.properties" ]; then
+              touch src-tauri/gen/android/gradle.properties
             fi
-            grep -q "org.gradle.daemon=false" gen/android/gradle.properties || echo "org.gradle.daemon=false" >> gen/android/gradle.properties
-            grep -q "org.gradle.parallel=true" gen/android/gradle.properties || echo "org.gradle.parallel=true" >> gen/android/gradle.properties
-            grep -q "org.gradle.caching=true" gen/android/gradle.properties || echo "org.gradle.caching=true" >> gen/android/gradle.properties
+            grep -q "org.gradle.daemon=false" src-tauri/gen/android/gradle.properties || echo "org.gradle.daemon=false" >> src-tauri/gen/android/gradle.properties
+            grep -q "org.gradle.parallel=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.parallel=true" >> src-tauri/gen/android/gradle.properties
+            grep -q "org.gradle.caching=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.caching=true" >> src-tauri/gen/android/gradle.properties
           fi
 
       - name: Build Android APK
-        working-directory: src-tauri
         run: |
-          echo "=== BUILD FROM src-tauri ==="
+          echo "=== BUILD FROM REPO ROOT ==="
           pwd
-          ls -la gen/android/app/src/main/java/ || true
-          find gen/android/app/src/main/java -name "*.kt" | head -5 || true
+          ls -la src-tauri/gen/android/app/src/main/java/ || true
+          find src-tauri/gen/android/app/src/main/java -name "*.kt" | head -5 || true
           echo "=== END BEFORE BUILD ==="
           cargo tauri android build --apk --debug
 
       - name: List generated APKs
-        working-directory: src-tauri
         run: |
           echo "Finding APK files..."
-          find gen/android/app/build/outputs/apk -name "*.apk" -type f || echo "No APKs found"
+          find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -type f || echo "No APKs found"
 
       - name: Upload APK as artifact
         uses: actions/upload-artifact@v4
