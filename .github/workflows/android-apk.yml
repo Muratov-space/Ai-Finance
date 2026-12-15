@@ -101,12 +101,9 @@ jobs:
           which cargo-tauri || echo "cargo-tauri not in PATH"
           cargo tauri --version || echo "cargo tauri version check failed"
           echo "=== END DIAGNOSTIC ==="
-          if [ ! -d "src-tauri/gen/android" ]; then
-            echo "Initializing Tauri Android..."
-            cargo tauri android init
-          else
-            echo "src-tauri/gen/android already exists, skipping init"
-          fi
+          # Delete stale gen/android if it exists to avoid identifier mismatch errors
+          rm -rf src-tauri/gen/android || true
+          cargo tauri android init
 
       - name: Configure Gradle for CI
         run: |
