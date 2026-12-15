@@ -80,6 +80,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install Tauri CLI
+        run: npm install --no-save @tauri-apps/cli@latest
+
       - name: Build Next.js static export
         run: |
           trap 'mv .api_tmp_export src/app/api 2>/dev/null || true' EXIT
@@ -91,8 +94,10 @@ jobs:
 
       - name: Initialize Tauri Android (if needed)
         run: |
+          which tauri || echo "tauri not in PATH"
+          ./node_modules/.bin/tauri --version || echo "tauri binary check"
           if [ ! -d "src-tauri/gen/android" ]; then
-            npx @tauri-apps/cli@latest android init
+            ./node_modules/.bin/tauri android init
           fi
 
       - name: Configure Gradle for CI
@@ -105,7 +110,7 @@ jobs:
           fi
 
       - name: Build Android APK
-        run: npx @tauri-apps/cli@latest android build --apk --debug
+        run: ./node_modules/.bin/tauri android build --apk --debug
 
       - name: List generated APKs
         run: |
