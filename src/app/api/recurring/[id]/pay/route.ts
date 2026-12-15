@@ -6,8 +6,6 @@ import { getCurrentMonthKey, getTodayDateKey, isValidMonthKey } from "@/lib/form
 import { getOrCreateSettings } from "@/lib/analytics";
 import { formatMoney } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

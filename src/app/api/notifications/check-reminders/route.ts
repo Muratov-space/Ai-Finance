@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { syncRecurringAndBudgetNotifications } from "@/lib/analytics";
 import { getCurrentMonthKey, isValidMonthKey } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json().catch(() => ({}))) as { month?: string };

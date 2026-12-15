@@ -19,8 +19,6 @@ import {
 import { getOrCreateSettings } from "@/lib/analytics";
 import { runOpenRouterAnalysis } from "@/lib/openrouter";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(req: NextRequest) {
   try {
     const monthParam = req.nextUrl.searchParams.get("month");

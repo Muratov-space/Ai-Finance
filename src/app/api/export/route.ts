@@ -3,8 +3,6 @@ import { db } from "@/db";
 import { categories, recurringPayments, transactions } from "@/db/schema";
 import { desc } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(req: NextRequest) {
   try {
     const format = req.nextUrl.searchParams.get("format") || "json";

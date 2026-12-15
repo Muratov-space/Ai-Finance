@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDashboardData, syncRecurringAndBudgetNotifications } from "@/lib/analytics";
 import { getCurrentMonthKey, isValidMonthKey } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(req: NextRequest) {
   try {
     const monthParam = req.nextUrl.searchParams.get("month");

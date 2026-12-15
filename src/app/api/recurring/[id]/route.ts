@@ -4,8 +4,6 @@ import { db } from "@/db";
 import { categories, recurringPayments } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
-
 const updateSchema = z.object({
   title: z.string().trim().min(2).max(120).optional(),
   amount: z.coerce.number().positive().max(100_000_000_000).optional(),

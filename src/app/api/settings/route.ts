@@ -6,8 +6,6 @@ import { eq } from "drizzle-orm";
 import { getOrCreateSettings } from "@/lib/analytics";
 import { getMaskedApiKeyStatus } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
 const ALLOWED_MODELS = [
   "nvidia/nemotron-3-ultra-550b-a55b:free",
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",

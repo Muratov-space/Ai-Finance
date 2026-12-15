@@ -4,8 +4,6 @@ import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
-
 const createNotifSchema = z.object({
   type: z
     .enum(["recurring_due", "recurring_overdue", "ai_warning", "monthly_digest", "budget_alert", "system"])

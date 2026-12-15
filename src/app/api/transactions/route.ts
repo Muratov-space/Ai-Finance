@@ -6,8 +6,6 @@ import { and, desc, eq, ilike, or, SQL } from "drizzle-orm";
 import { getCurrentMonthKey, getTodayDateKey, isValidDateKey, isValidMonthKey } from "@/lib/format";
 import { syncRecurringAndBudgetNotifications } from "@/lib/analytics";
 
-export const dynamic = "force-dynamic";
-
 const createTxSchema = z.object({
   type: z.enum(["income", "expense"]),
   title: z.string().trim().min(2, "Sarlavha kamida 2 ta belgi bo'lsin").max(120),

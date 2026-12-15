@@ -3,8 +3,6 @@ import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
-
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

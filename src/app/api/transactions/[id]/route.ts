@@ -5,8 +5,6 @@ import { categories, transactions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isValidDateKey } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
 const updateTxSchema = z.object({
   type: z.enum(["income", "expense"]).optional(),
   title: z.string().trim().min(2).max(120).optional(),

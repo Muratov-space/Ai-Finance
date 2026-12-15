@@ -5,8 +5,6 @@ import { categories, recurringPayments } from "@/db/schema";
 import { asc, eq } from "drizzle-orm";
 import { getCurrentMonthKey, getDueStatus, isValidMonthKey } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
 const createRecurringSchema = z.object({
   title: z.string().trim().min(2, "Nom kamida 2 ta belgi bo'lsin").max(120),
   amount: z.coerce.number().positive("Summa 0 dan katta bo'lsin").max(100_000_000_000),

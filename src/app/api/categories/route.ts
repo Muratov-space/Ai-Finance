@@ -4,8 +4,6 @@ import { db } from "@/db";
 import { categories } from "@/db/schema";
 import { asc } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
-
 const createCategorySchema = z.object({
   name: z.string().trim().min(2).max(60),
   type: z.enum(["income", "expense"]),
