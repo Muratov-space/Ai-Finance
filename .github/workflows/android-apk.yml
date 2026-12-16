@@ -82,7 +82,7 @@ jobs:
 
       - name: Install Tauri CLI
         run: |
-          cargo install tauri-cli --version 2.0.0
+          cargo install tauri-cli
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
       - name: Build Next.js static export
@@ -104,6 +104,7 @@ jobs:
         run: |
           echo "=== INIT FROM REPO ROOT ==="
           pwd
+          which cargo-tauri || { echo "cargo-tauri not found in PATH"; exit 1; }
           echo "=== TAURI CONFIG ==="
           cat src-tauri/tauri.conf.json
           echo "=== CARGO CONFIG ==="
@@ -114,6 +115,8 @@ jobs:
             ls -la src-tauri/gen/ || echo "gen directory does not exist"
             exit 1
           }
+          echo "=== VERIFYING CREATED DIRECTORY ==="
+          test -d src-tauri/gen/android || { echo "gen/android directory was not created!"; exit 1; }
           echo "=== AFTER INIT ==="
           find src-tauri/gen/android/app/src/main -maxdepth 6 || echo "no main source dir found"
           ls -la src-tauri/gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found"
