@@ -101,6 +101,29 @@ jobs:
           rm -rf src-tauri/target
           echo "Cleaned all Tauri Android artifacts"
 
+      - name: Ensure app icon exists
+        run: |
+          set -e
+          mkdir -p public/images
+          mkdir -p src-tauri/icons
+          if [ ! -f "public/images/app-icon.png" ]; then
+            echo "Creating icon at public/images/app-icon.png"
+            python3 -c "
+from PIL import Image, ImageDraw
+img = Image.new('RGBA', (512, 512), (79, 70, 229, 255))
+draw = ImageDraw.Draw(img)
+draw.text((200, 200), 'H', fill=(255, 255, 255, 255))
+img.save('public/images/app-icon.png')
+"
+          fi
+          if [ ! -f "src-tauri/icons/app-icon.png" ]; then
+            echo "Creating icon at src-tauri/icons/app-icon.png"
+            cp public/images/app-icon.png src-tauri/icons/app-icon.png
+          fi
+          echo "Icon files:"
+          ls -la public/images/app-icon.png || echo "public/images/app-icon.png not found"
+          ls -la src-tauri/icons/app-icon.png || echo "src-tauri/icons/app-icon.png not found"
+
       - name: Initialize and Build Android APK
         run: |
           set -e
