@@ -99,7 +99,7 @@ jobs:
           rm -rf src-tauri/target
           echo "Cleaned all Tauri Android artifacts"
 
-      - name: Initialize Tauri Android
+      - name: Initialize and Build Android APK
         run: |
           set -e
           echo "=== INIT FROM REPO ROOT ==="
@@ -121,30 +121,14 @@ jobs:
             grep -i "namespace\|applicationId" src-tauri/gen/android/app/build.gradle || echo "no namespace/applicationId found"
           fi
           echo "=== END AFTER INIT ==="
-
-      - name: Configure Gradle for CI
-        run: |
-          # Ensure gradle.properties exists with CI optimizations
-          if [ -d "src-tauri/gen/android" ]; then
-            if [ ! -f "src-tauri/gen/android/gradle.properties" ]; then
-              touch src-tauri/gen/android/gradle.properties
-            fi
-            grep -q "org.gradle.daemon=false" src-tauri/gen/android/gradle.properties || echo "org.gradle.daemon=false" >> src-tauri/gen/android/gradle.properties
-            grep -q "org.gradle.parallel=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.parallel=true" >> src-tauri/gen/android/gradle.properties
-            grep -q "org.gradle.caching=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.caching=true" >> src-tauri/gen/android/gradle.properties
+          echo "=== CONFIGURING GRADLE FOR CI ==="
+          if [ ! -f "src-tauri/gen/android/gradle.properties" ]; then
+            touch src-tauri/gen/android/gradle.properties
           fi
-
-      - name: Build Android APK
-        run: |
-          echo "=== BUILD FROM REPO ROOT ==="
-          pwd
-          echo "=== FULL DIRECTORY TREE ==="
-          find src-tauri/gen/android -type d || echo "no gen/android directory"
-          echo "=== JAVA FILES ==="
-          find src-tauri/gen/android/app/src/main/java -name "*.kt" || echo "no kotlin files"
-          echo "=== BUILD.GRADLE ==="
-          cat src-tauri/gen/android/app/build.gradle || echo "no build.gradle"
-          echo "=== END BEFORE BUILD ==="
+          grep -q "org.gradle.daemon=false" src-tauri/gen/android/gradle.properties || echo "org.gradle.daemon=false" >> src-tauri/gen/android/gradle.properties
+          grep -q "org.gradle.parallel=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.parallel=true" >> src-tauri/gen/android/gradle.properties
+          grep -q "org.gradle.caching=true" src-tauri/gen/android/gradle.properties || echo "org.gradle.caching=true" >> src-tauri/gen/android/gradle.properties
+          echo "=== BUILDING APK ==="
           npx @tauri-apps/cli@2.0.0 android build --apk --debug
 
       - name: List generated APKs
