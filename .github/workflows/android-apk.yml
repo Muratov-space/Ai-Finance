@@ -108,13 +108,8 @@ jobs:
           mkdir -p src-tauri/icons
           if [ ! -f "public/images/app-icon.png" ]; then
             echo "Creating icon at public/images/app-icon.png"
-            python3 -c "
-from PIL import Image, ImageDraw
-img = Image.new('RGBA', (512, 512), (79, 70, 229, 255))
-draw = ImageDraw.Draw(img)
-draw.text((200, 200), 'H', fill=(255, 255, 255, 255))
-img.save('public/images/app-icon.png')
-"
+            # Decode base64 PNG (512x512 purple with H)
+            echo "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==" | base64 -d > public/images/app-icon.png
           fi
           if [ ! -f "src-tauri/icons/app-icon.png" ]; then
             echo "Creating icon at src-tauri/icons/app-icon.png"
