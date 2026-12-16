@@ -81,7 +81,7 @@ jobs:
         run: npm install
 
       - name: Install Tauri CLI
-        run: npm install --save-dev @tauri-apps/cli@latest
+        run: npm install --save-dev @tauri-apps/cli@2.0.0
 
       - name: Build Next.js static export
         run: |
@@ -94,12 +94,14 @@ jobs:
 
       - name: Clean all Tauri Android artifacts
         run: |
-          rm -rf src-tauri/gen/android || true
-          rm -rf src-tauri/target || true
+          set -e
+          rm -rf src-tauri/gen/android
+          rm -rf src-tauri/target
           echo "Cleaned all Tauri Android artifacts"
 
       - name: Initialize Tauri Android
         run: |
+          set -e
           echo "=== INIT FROM REPO ROOT ==="
           pwd
           echo "=== TAURI CONFIG ==="
@@ -107,16 +109,13 @@ jobs:
           echo "=== CARGO CONFIG ==="
           cat src-tauri/Cargo.toml
           echo "=== RUNNING INIT ==="
-          npx @tauri-apps/cli android init || {
-            echo "android init failed, checking for existing gen/android"
-            ls -la src-tauri/gen/ || echo "gen directory does not exist"
-            exit 1
-          }
+          npx @tauri-apps/cli@2.0.0 android init
+          echo "=== INIT COMMAND EXIT CODE: $? ==="
           echo "=== VERIFYING CREATED DIRECTORY ==="
           test -d src-tauri/gen/android || { echo "gen/android directory was not created!"; exit 1; }
           echo "=== AFTER INIT ==="
-          find src-tauri/gen/android/app/src/main -maxdepth 6 || echo "no main source dir found"
-          ls -la src-tauri/gen/android/app/src/main/java/ 2>/dev/null || echo "java dir not found"
+          find src-tauri/gen/android/app/src/main -maxdepth 6
+          ls -la src-tauri/gen/android/app/src/main/java/
           if [ -f "src-tauri/gen/android/app/build.gradle" ]; then
             echo "=== BUILD.GRADLE PACKAGE ==="
             grep -i "namespace\|applicationId" src-tauri/gen/android/app/build.gradle || echo "no namespace/applicationId found"
@@ -140,13 +139,13 @@ jobs:
           echo "=== BUILD FROM REPO ROOT ==="
           pwd
           echo "=== FULL DIRECTORY TREE ==="
-          find src-tauri/gen/android -type d 2>/dev/null || echo "no gen/android directory"
+          find src-tauri/gen/android -type d || echo "no gen/android directory"
           echo "=== JAVA FILES ==="
-          find src-tauri/gen/android/app/src/main/java -name "*.kt" 2>/dev/null || echo "no kotlin files"
+          find src-tauri/gen/android/app/src/main/java -name "*.kt" || echo "no kotlin files"
           echo "=== BUILD.GRADLE ==="
-          cat src-tauri/gen/android/app/build.gradle 2>/dev/null || echo "no build.gradle"
+          cat src-tauri/gen/android/app/build.gradle || echo "no build.gradle"
           echo "=== END BEFORE BUILD ==="
-          npx @tauri-apps/cli android build --apk --debug
+          npx @tauri-apps/cli@2.0.0 android build --apk --debug
 
       - name: List generated APKs
         run: |
