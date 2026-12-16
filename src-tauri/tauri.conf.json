@@ -26,7 +26,7 @@
     "active": true,
     "targets": "all",
     "icon": [
-      "../public/images/app-icon.png"
+      "icons/app-icon.png"
     ],
     "android": {
       "versionCode": 1
