@@ -82,7 +82,7 @@ jobs:
 
       - name: Install Tauri CLI
         run: |
-          cargo install tauri-cli
+          cargo install tauri-cli --version "2.12"
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
       - name: Build Next.js static export
