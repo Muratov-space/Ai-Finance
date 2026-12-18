@@ -82,7 +82,7 @@ jobs:
 
       - name: Install Tauri CLI
         run: |
-          cargo install tauri-cli --version "2.12"
+          cargo install tauri-cli --version "~2.12.0" --locked
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
       - name: Build Next.js static export
@@ -90,6 +90,9 @@ jobs:
           trap 'mv .api_tmp_export src/app/api 2>/dev/null || true' EXIT
           mv src/app/api .api_tmp_export || true
           npm run build:static
+          test -f out/index.html || { echo "out/index.html missing - static export failed"; exit 1; }
+          echo "=== STATIC EXPORT OK ==="
+          ls -la out/ | head -20
         env:
           DATABASE_URL: "sqlite://:memory:"
           OPENROUTER_API_KEY: placeholder_key_for_build
@@ -128,6 +131,12 @@ jobs:
           cat src-tauri/tauri.conf.json
           echo "=== CARGO CONFIG ==="
           cat src-tauri/Cargo.toml
+          echo "=== RESOLVED TAURI VERSIONS ==="
+          cargo tree --manifest-path src-tauri/Cargo.toml -p tauri --depth 0
+          cargo tree --manifest-path src-tauri/Cargo.toml -p tauri-build --depth 0
+          cargo tree --manifest-path src-tauri/Cargo.toml -p tauri-plugin-http --depth 0
+          cargo tree --manifest-path src-tauri/Cargo.toml -p tauri-plugin-notification --depth 0
+          echo "=== END RESOLVED VERSIONS ==="
           echo "=== RUNNING INIT ==="
           cargo tauri android init
           echo "=== INIT COMMAND EXIT CODE: $? ==="
@@ -155,6 +164,11 @@ jobs:
         run: |
           echo "Finding APK files..."
           find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -type f || echo "No APKs found"
+          echo "=== APK CONTENTS (native libs) ==="
+          for apk in $(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -type f); do
+            echo "--- $apk ---"
+            unzip -l "$apk" | grep -E "\.so|index\.html|assets/" | head -40 || echo "could not list contents"
+          done
 
       - name: Upload APK as artifact
         uses: actions/upload-artifact@v4
